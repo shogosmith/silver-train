@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GestBourse — Connexion</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#185FA5;--blue-l:#E6F1FB;--blue-m:#378ADD;--blue-d:#0C447C;
+  --teal:#1D9E75;--teal-l:#E1F5EE;--teal-d:#085041;
+  --amber:#BA7517;--amber-l:#FAEEDA;--amber-d:#633806;
+  --red:#A32D2D;--red-l:#FCEBEB;--red-d:#791F1F;
+  --green:#3B6D11;--green-l:#EAF3DE;
+  --sidebar-w:230px;
+  --font-body:'DM Sans',system-ui,sans-serif;
+}
+body{font-family:var(--font-body);background:#f0f4f8;color:#1a2a3a;font-size:13px;line-height:1.5;min-height:100vh}
+
+/* ===== AUTH SCREENS ===== */
+#auth-wrap{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:linear-gradient(135deg,#0a2540 0%,#0d3566 50%,#0a2540 100%);
+  position:relative;overflow:hidden;
+}
+#auth-wrap::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 70% 40%, rgba(24,95,165,.25) 0%, transparent 60%),
+             radial-gradient(ellipse 40% 50% at 20% 80%, rgba(29,158,117,.15) 0%, transparent 50%);
+}
+#auth-wrap::after{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size:28px 28px;
+}
+.auth-card{
+  position:relative;z-index:2;background:rgba(255,255,255,.97);
+  border-radius:20px;padding:40px 44px;width:420px;max-width:95vw;
+  box-shadow:0 40px 80px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.1);
+  animation:slideUp .4s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.auth-logo-icon{width:42px;height:42px;background:linear-gradient(135deg,#185FA5,#378ADD);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 12px rgba(24,95,165,.4)}
+.auth-logo-text{display:flex;flex-direction:column}
+.auth-logo-name{font-family:'DM Serif Display',serif;font-size:20px;color:#0a2540;line-height:1}
+.auth-logo-sub{font-size:11px;color:#6b7c93;margin-top:2px}
+.auth-title{font-size:22px;font-family:'DM Serif Display',serif;color:#0a2540;margin-bottom:5px}
+.auth-sub{font-size:13px;color:#6b7c93;margin-bottom:28px}
+.auth-tabs{display:flex;gap:4px;background:#f0f4f8;border-radius:10px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:8px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-family:var(--font-body);font-weight:500;color:#6b7c93;background:transparent;transition:.2s}
+.auth-tab.on{background:#fff;color:#185FA5;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.fg label{font-size:11px;font-weight:600;color:#3d5166;letter-spacing:.3px}
+.fg input,.fg select{
+  border:1.5px solid #dde3eb;border-radius:10px;padding:10px 13px;
+  font-size:13px;font-family:var(--font-body);color:#1a2a3a;background:#fff;
+  transition:.2s;width:100%;
+}
+.fg input:focus,.fg select:focus{outline:none;border-color:#185FA5;box-shadow:0 0 0 3px rgba(24,95,165,.1)}
+.fg input::placeholder{color:#a0adb8}
+.input-icon-wrap{position:relative}
+.input-icon-wrap input{padding-left:38px}
+.input-icon-wrap .iico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#a0adb8;font-size:16px;pointer-events:none}
+.auth-btn{
+  width:100%;padding:12px;background:linear-gradient(135deg,#185FA5,#378ADD);
+  color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;
+  font-family:var(--font-body);cursor:pointer;margin-top:6px;
+  transition:.2s;box-shadow:0 4px 14px rgba(24,95,165,.4);
+}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(24,95,165,.5)}
+.auth-btn:active{transform:none}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:#a0adb8;font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:#dde3eb}
+.auth-link{background:none;border:none;color:#185FA5;font-size:12px;cursor:pointer;font-family:var(--font-body);text-decoration:underline;padding:0}
+.auth-err{background:#FCEBEB;border:1px solid #f0c4c4;border-radius:8px;padding:9px 12px;font-size:12px;color:#A32D2D;margin-bottom:12px;display:none;align-items:center;gap:7px}
+.auth-err.show{display:flex}
+.auth-success{background:#E1F5EE;border:1px solid #9dd4be;border-radius:8px;padding:9px 12px;font-size:12px;color:#085041;margin-bottom:12px;display:none;align-items:center;gap:7px}
+.auth-success.show{display:flex}
+.remember-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.chk-wrap{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:#3d5166}
+.chk-wrap input{width:15px;height:15px;accent-color:#185FA5;cursor:pointer}
+.role-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;background:#E6F1FB;color:#0C447C;border:1px solid #b5d4f4}
+.admin-note{background:linear-gradient(135deg,#0a2540,#185FA5);border-radius:10px;padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.admin-note i{color:#fff;font-size:18px}
+.admin-note-text{color:rgba(255,255,255,.9);font-size:12px;line-height:1.5}
+.admin-note-text strong{color:#fff}
+
+/* Screens */
+.auth-screen{display:none}
+.auth-screen.on{display:block}
+
+/* ===== APP SHELL (hidden by default) ===== */
+#app-wrap{display:none}
+
+/* ===== ORIGINAL APP STYLES ===== */
+.shell{display:flex;height:780px;overflow:hidden;border-radius:16px;border:0.5px solid #dde3eb;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:#0a2540;display:flex;flex-direction:column}
+.logo-area{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo-icon{width:34px;height:34px;background:#185FA5;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.logo-name{color:#fff;font-size:15px;font-weight:500}
+.logo-sub{color:rgba(255,255,255,.4);font-size:11px;margin-top:1px}
+.nav{flex:1;padding:10px 8px;overflow-y:auto}
+.nav-label{color:rgba(255,255,255,.3);font-size:10px;padding:14px 8px 4px;letter-spacing:.8px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;cursor:pointer;color:rgba(255,255,255,.6);font-size:13px;transition:.12s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left}
+.ni:hover{background:rgba(255,255,255,.07);color:#fff}
+.ni.on{background:#185FA5;color:#fff}
+.ni i{font-size:16px;flex-shrink:0}
+.ni .nb{margin-left:auto;background:#E24B4A;color:#fff;border-radius:10px;font-size:10px;font-weight:500;padding:1px 6px}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid rgba(255,255,255,.08)}
+.user-chip{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;cursor:pointer;position:relative}
+.user-chip:hover{background:rgba(255,255,255,.07)}
+.ava{width:28px;height:28px;border-radius:50%;background:#185FA5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#fff;flex-shrink:0}
+.user-info{flex:1}
+.user-name{color:#fff;font-size:12px;font-weight:500}
+.user-role{color:rgba(255,255,255,.4);font-size:10px}
+.user-menu{position:absolute;bottom:52px;left:8px;right:8px;background:#132c4a;border-radius:10px;border:1px solid rgba(255,255,255,.1);overflow:hidden;display:none;z-index:20}
+.user-menu.show{display:block}
+.um-item{display:flex;align-items:center;gap:8px;padding:9px 12px;color:rgba(255,255,255,.7);font-size:12px;cursor:pointer;border:none;background:none;width:100%;text-align:left}
+.um-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.um-item i{font-size:15px}
+.um-item.danger:hover{background:rgba(162,45,45,.3);color:#f5a5a5}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#f0f4f8}
+.topbar{background:#fff;border-bottom:0.5px solid #dde3eb;padding:0 20px;height:54px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.tb-title{font-size:15px;font-weight:500;flex:1;color:#1a2a3a}
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-wrap i{position:absolute;left:9px;color:#a0adb8;font-size:15px;pointer-events:none}
+.search-wrap input{padding:6px 10px 6px 30px;border:0.5px solid #dde3eb;border-radius:8px;background:#f8fafb;color:#1a2a3a;font-size:12px;width:180px;font-family:var(--font-body)}
+.search-wrap input:focus{outline:none;border-color:#378ADD;width:220px;transition:.2s}
+.tb-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;border:0.5px solid #dde3eb;background:transparent;color:#1a2a3a;cursor:pointer;font-size:12px;transition:.12s;font-family:var(--font-body)}
+.tb-btn:hover{background:#f8fafb}
+.tb-btn.prim{background:#185FA5;color:#fff;border-color:#185FA5}
+.tb-btn.prim:hover{background:#0C447C}
+.tb-btn i{font-size:15px}
+.notif-dot{width:7px;height:7px;background:#E24B4A;border-radius:50%;margin-top:-12px;margin-left:-8px}
+.content{flex:1;overflow-y:auto;padding:20px}
+.pg{display:none}
+.pg.on{display:block}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:12px;padding:16px;border:0.5px solid #dde3eb;cursor:pointer;transition:.12s}
+.kpi:hover{border-color:#378ADD}
+.kpi-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px}
+.kpi-val{font-size:22px;font-weight:500;margin-bottom:2px}
+.kpi-label{font-size:11px;color:#6b7c93}
+.kpi-trend{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.up{color:var(--teal)}
+.dn{color:var(--red)}
+.card{background:#fff;border:0.5px solid #dde3eb;border-radius:12px;padding:16px;margin-bottom:16px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:500}
+.card-sub{font-size:11px;color:#6b7c93;margin-top:1px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:7px 10px;font-size:10px;font-weight:500;color:#6b7c93;border-bottom:0.5px solid #dde3eb;text-transform:uppercase;letter-spacing:.5px;background:#f8fafb}
+td{padding:9px 10px;border-bottom:0.5px solid #dde3eb;font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafb;cursor:pointer}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.tag::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.t-pend{background:var(--amber-l);color:var(--amber-d)}.t-pend::before{background:var(--amber)}
+.t-ok{background:var(--teal-l);color:var(--teal-d)}.t-ok::before{background:var(--teal)}
+.t-rev{background:var(--blue-l);color:var(--blue-d)}.t-rev::before{background:var(--blue-m)}
+.t-rej{background:var(--red-l);color:var(--red-d)}.t-rej::before{background:var(--red)}
+.t-off{background:#f0f4f8;color:#6b7c93}.t-off::before{background:#a0adb8}
+.ava-sm{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.ava-b{background:#E6F1FB;color:#0C447C}
+.ava-g{background:#EAF3DE;color:#27500A}
+.ava-a{background:#FAEEDA;color:#633806}
+.ava-r{background:#FBEAF0;color:#72243E}
+.ava-t{background:#E1F5EE;color:#085041}
+.name-cell{display:flex;align-items:center;gap:8px}
+.act-btn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;border:0.5px solid #dde3eb;background:transparent;cursor:pointer;font-size:13px;color:#6b7c93;transition:.12s}
+.act-btn:hover{background:#f8fafb;color:#1a2a3a}
+.act-btn.ok:hover{background:var(--teal-l);color:var(--teal-d);border-color:var(--teal)}
+.act-btn.no:hover{background:var(--red-l);color:var(--red-d);border-color:var(--red)}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:10px}
+.bc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.bc-bar{width:100%;border-radius:4px 4px 0 0;background:#B5D4F4;transition:.2s}
+.bc-col:hover .bc-bar{background:#185FA5}
+.bc-val{font-size:10px;font-weight:500;color:#6b7c93}
+.bc-lbl{font-size:10px;color:#a0adb8}
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.leg{display:flex;flex-direction:column;gap:8px}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.leg-pct{margin-left:auto;font-weight:500;color:#1a2a3a}
+.tab-bar{display:flex;gap:2px;border-bottom:0.5px solid #dde3eb;margin-bottom:16px}
+.tab{padding:8px 14px;cursor:pointer;font-size:12px;color:#6b7c93;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;transition:.12s}
+.tab:hover{color:#1a2a3a;background:#f8fafb}
+.tab.on{color:#185FA5;border-bottom-color:#185FA5;font-weight:500}
+.filter-wrap{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.chip{padding:4px 10px;border:0.5px solid #dde3eb;border-radius:20px;font-size:11px;cursor:pointer;background:#fff;color:#6b7c93;transition:.12s}
+.chip:hover{border-color:#378ADD;color:#185FA5}
+.chip.on{background:#E6F1FB;color:#0C447C;border-color:#185FA5;font-weight:500}
+.prog-card{background:#fff;border:0.5px solid #dde3eb;border-radius:12px;padding:16px;cursor:pointer;transition:.15s}
+.prog-card:hover{border-color:#185FA5;transform:translateY(-1px)}
+.prog-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.prog-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.prog-type{font-size:11px;color:#6b7c93;margin-bottom:10px}
+.prog-stat{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:0.5px solid #dde3eb}
+.ps-item{font-size:11px}
+.ps-val{font-size:14px;font-weight:500;margin-bottom:1px}
+.ps-lbl{color:#6b7c93}
+.prog-bar-wrap{margin-top:10px}
+.prog-bar-bg{background:#f0f4f8;border-radius:4px;height:4px}
+.prog-bar-fill{height:4px;border-radius:4px;background:#185FA5}
+.timeline{padding-left:16px;border-left:2px solid #dde3eb}
+.tl-item{position:relative;margin-bottom:14px;padding-left:14px}
+.tl-dot{position:absolute;left:-22px;top:4px;width:8px;height:8px;border-radius:50%;border:2px solid #fff}
+.tl-date{font-size:10px;color:#a0adb8}
+.tl-text{font-size:12px;margin-top:1px}
+.tl-badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:6px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid #dde3eb}
+.stat-row:last-child{border-bottom:none}
+.stat-label{font-size:12px;color:#6b7c93}
+.stat-val{font-size:13px;font-weight:500}
+.prog-fill{background:#185FA5;height:5px;border-radius:3px}
+.prog-bg{background:#f0f4f8;border-radius:3px;height:5px;margin-top:4px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.app-fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.app-fg label{font-size:11px;color:#6b7c93;font-weight:500}
+.app-fg input,.app-fg select,.app-fg textarea{border:0.5px solid #dde3eb;border-radius:8px;padding:7px 10px;font-size:12px;background:#f8fafb;color:#1a2a3a;width:100%;font-family:var(--font-body)}
+.app-fg input:focus,.app-fg select:focus,.app-fg textarea:focus{outline:none;border-color:#378ADD}
+.app-fg textarea{resize:vertical;min-height:70px}
+.sec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sec-title{font-size:14px;font-weight:500}
+.notif-item{display:flex;gap:10px;padding:10px 12px;border-radius:8px;border:0.5px solid #dde3eb;margin-bottom:8px;cursor:pointer;transition:.12s}
+.notif-item:hover{background:#f8fafb}
+.notif-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.notif-body{flex:1}
+.notif-text{font-size:12px}
+.notif-time{font-size:10px;color:#a0adb8;margin-top:2px}
+.modal-bg{display:none;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:50;align-items:center;justify-content:center;border-radius:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:20px;width:520px;max-width:95%;max-height:80%;overflow-y:auto;border:0.5px solid #dde3eb}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:0.5px solid #dde3eb}
+.modal-title{font-size:14px;font-weight:500}
+.close-x{background:none;border:none;cursor:pointer;font-size:18px;color:#6b7c93;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.close-x:hover{background:#f8fafb}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+.mbtn{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:8px;border:0.5px solid #dde3eb;cursor:pointer;font-size:12px;background:#fff;color:#1a2a3a;transition:.12s;font-family:var(--font-body)}
+.mbtn:hover{background:#f8fafb}
+.mbtn.prim{background:#185FA5;color:#fff;border-color:#185FA5}.mbtn.prim:hover{background:#0C447C}
+.mbtn.ok{background:var(--teal-l);color:var(--teal-d);border-color:var(--teal)}.mbtn.ok:hover{background:#9FE1CB}
+.mbtn.danger{background:var(--red-l);color:var(--red-d);border-color:var(--red)}.mbtn.danger:hover{background:#F7C1C1}
+.mbtn i{font-size:14px}
+.detail-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid #dde3eb;font-size:12px}
+.detail-row:last-child{border-bottom:none}
+.detail-key{color:#6b7c93}
+.detail-val{font-weight:500}
+.score-ring{display:flex;align-items:center;gap:14px;padding:12px;background:#f8fafb;border-radius:8px;margin-bottom:12px}
+.score-circle{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;flex-shrink:0}
+.score-info{flex:1}
+.score-name{font-size:13px;font-weight:500}
+.score-prog{font-size:11px;color:#6b7c93;margin-top:2px}
+.doc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.doc-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11px;cursor:pointer}
+.doc-ok{background:var(--teal-l);color:var(--teal-d)}
+.doc-miss{background:var(--amber-l);color:var(--amber-d)}
+.pmt-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.pmt-kpi{background:#fff;border:0.5px solid #dde3eb;border-radius:12px;padding:12px;text-align:center}
+.pmt-val{font-size:18px;font-weight:500;margin-bottom:2px}
+.pmt-lbl{font-size:10px;color:#6b7c93}
+.param-section{margin-bottom:20px}
+.param-label{font-size:12px;font-weight:500;margin-bottom:10px;color:#1a2a3a}
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid #dde3eb}
+.switch-row:last-child{border-bottom:none}
+.sw-label{font-size:12px}
+.sw-desc{font-size:11px;color:#6b7c93;margin-top:1px}
+.sw{width:34px;height:18px;border-radius:9px;background:#f0f4f8;border:0.5px solid #dde3eb;cursor:pointer;position:relative;flex-shrink:0;transition:.2s}
+.sw.active{background:#185FA5;border-color:#185FA5}
+.sw-knob{width:14px;height:14px;border-radius:50%;background:#fff;position:absolute;top:1px;left:2px;transition:.2s}
+.sw.active .sw-knob{left:18px}
+.audit-row{display:flex;gap:10px;padding:9px 10px;border-bottom:0.5px solid #dde3eb;align-items:flex-start;cursor:pointer;transition:.12s}
+.audit-row:hover{background:#f8fafb}
+.audit-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.audit-body{flex:1}
+.audit-action{font-size:12px;font-weight:500}
+.audit-detail{font-size:11px;color:#6b7c93;margin-top:1px}
+.audit-time{font-size:10px;color:#a0adb8;white-space:nowrap}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0.5px solid #dde3eb;border-radius:12px;margin-bottom:8px;cursor:pointer;transition:.12s}
+.user-card:hover{border-color:#185FA5;background:var(--blue-l)}
+.uc-info{flex:1}
+.uc-name{font-size:13px;font-weight:500}
+.uc-email{font-size:11px;color:#6b7c93}
+.uc-actions{display:flex;gap:6px}
+.empty-state{text-align:center;padding:40px 20px;color:#a0adb8}
+.empty-state i{font-size:32px;margin-bottom:8px;display:block}
+.snackbar{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1a2a3a;color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;opacity:0;transition:.3s;pointer-events:none;z-index:100;white-space:nowrap}
+.snackbar.show{opacity:1}
+
+/* ADMIN indicator */
+.admin-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;background:linear-gradient(135deg,#185FA5,#378ADD);color:#fff;font-size:10px;font-weight:600;margin-left:6px}
+
+/* Password strength */
+.pw-strength{height:3px;border-radius:2px;margin-top:5px;transition:.3s;background:#dde3eb}
+.pw-s1{background:#E24B4A;width:25%}
+.pw-s2{background:#BA7517;width:50%}
+.pw-s3{background:#1D9E75;width:75%}
+.pw-s4{background:#3B6D11;width:100%}
+.pw-hint{font-size:10px;color:#a0adb8;margin-top:3px}
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH WRAPPER ===== -->
+<div id="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="ti ti-school" style="color:#fff"></i></div>
+      <div class="auth-logo-text">
+        <div class="auth-logo-name">GestBourse</div>
+        <div class="auth-logo-sub">Gestion des bourses d'études</div>
+      </div>
+    </div>
+
+    <!-- TABS: Connexion / Créer un compte -->
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tab-login" onclick="switchAuthTab('login')">Connexion</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Créer un compte</button>
+    </div>
+
+    <!-- ===== LOGIN SCREEN ===== -->
+    <div class="auth-screen on" id="screen-login">
+      <div class="auth-err" id="login-err"><i class="ti ti-alert-circle"></i><span id="login-err-msg">Email ou mot de passe incorrect.</span></div>
+      <div class="fg">
+        <label>Adresse email</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-mail iico"></i>
+          <input type="email" id="login-email" placeholder="votre@email.com" autocomplete="email"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Mot de passe</label>
+        <div class="input-icon-wrap">
+          <i class="ti ti-lock iico"></i>
+          <input type="password" id="login-pwd" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+      </div>
+      <div class="remember-row">
+        <label class="chk-wrap"><input type="checkbox" id="remember-me" checked/> Se souvenir de moi</label>
+        <button class="auth-link" onclick="switchAuthTab('forgot')">Mot de passe oublié ?</button>
+      </div>
+      <button class="auth-btn" onclick="doLogin()"><i class="ti ti-login" style="margin-right:6px"></i>Se connecter</button>
+      <div class="auth-divider">accès rapide démo</div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button onclick="quickLogin('admin')" style="flex:1;padding:8px;background:#f0f4f8;border:1px solid #dde3eb;border-radius:8px;cursor:pointer;font-size:11px;font-family:var(--font-body);color:#3d5166;transition:.2s" onmouseover="this.style.background='#E6F1FB'" onmouseout="this.style.background='#f0f4f8'">
+          <i class="ti ti-shield" style="font-size:14px;display:block;margin:0 auto 3px;color:#185FA5"></i>
+          Super Admin
+        </button>
+        <button onclick="quickLogin('agent')" style="flex:1;padding:8px;background:#f0f4f8;border:1px solid #dde3eb;border-radius:8px;cursor:pointer;font-size:11px;font-family:var(--font-body);color:#3d5166;transition:.2s" onmouseover="this.style.background='#E1F5EE'" onmouseout="this.style.background='#f0f4f8'">
+          <i class="ti ti-user" style="font-size:14px;display:block;margin:0 auto 3px;color:#1D9E75"></i>
+          Agent
+        </button>
+        <button onclick="quickLogin('resp')" style="flex:1;padding:8px;background:#f0f4f8;border:1px solid #dde3eb;border-radius:8px;cursor:pointer;font-size:11px;font-family:var(--font-body);color:#3d5166;transition:.2s" onmouseover="this.style.background='#FAEEDA'" onmouseout="this.style.background='#f0f4f8'">
+          <i class="ti ti-briefcase" style="font-size:14px;display:block;margin:0 auto 3px;color:#BA7517"></i>
+          Responsable
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== REGISTER SCREEN ===== -->
+    <div class="auth-screen" id="screen-register">
+      <div class="auth-err" id="reg-err"><i class="ti ti-alert-circle"></i><span id="reg-err-msg">Veuillez corriger les erreurs.</span></div>
+      <div class="auth-success" id="reg-ok"><i class="ti ti-check"></i>Compte créé avec succès ! Vous pouvez maintenant vous connecter.</div>
+      <div class="form-row" style="gap:10px">
+        <div class="fg">
+          <label>Prénom</label>
+          <div class="input-icon-wrap"><i class="ti ti-user iico"></i><input type="text" id="reg-prenom" placeholder="Jean"/></div>
+        </div>
+        <div class="fg">
+          <label>Nom</label>
+          <input type="text" id="reg-nom" placeholder="Dupont"/>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Adresse email</label>
+        <div class="input-icon-wrap"><i class="ti ti-mail iico"></i><input type="email" id="reg-email" placeholder="votre@email.com"/></div>
+      </div>
+      <div class="fg">
+        <label>Rôle souhaité</label>
+        <select id="reg-role">
+          <option value="agent">Agent de traitement</option>
+          <option value="resp">Responsable de programme</option>
+          <option value="auditeur">Auditeur</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Mot de passe</label>
+        <div class="input-icon-wrap"><i class="ti ti-lock iico"></i><input type="password" id="reg-pwd" placeholder="Minimum 8 caractères" oninput="checkPwStrength(this.value)"/></div>
+        <div class="pw-strength" id="pw-bar"></div>
+        <div class="pw-hint" id="pw-hint">Entrez un mot de passe</div>
+      </div>
+      <div class="fg">
+        <label>Confirmer le mot de passe</label>
+        <div class="input-icon-wrap"><i class="ti ti-lock iico"></i><input type="password" id="reg-pwd2" placeholder="Répétez le mot de passe"/></div>
+      </div>
+      <button class="auth-btn" onclick="doRegister()"><i class="ti ti-user-plus" style="margin-right:6px"></i>Créer mon compte</button>
+      <p style="font-size:11px;color:#a0adb8;text-align:center;margin-top:12px">Votre compte sera activé après validation par un administrateur.</p>
+    </div>
+
+    <!-- ===== FORGOT SCREEN ===== -->
+    <div class="auth-screen" id="screen-forgot">
+      <p style="font-size:13px;color:#6b7c93;margin-bottom:18px">Entrez votre email pour recevoir un lien de réinitialisation.</p>
+      <div class="auth-success" id="forgot-ok"><i class="ti ti-check"></i>Email envoyé ! Vérifiez votre boîte de réception.</div>
+      <div class="fg">
+        <label>Adresse email</label>
+        <div class="input-icon-wrap"><i class="ti ti-mail iico"></i><input type="email" id="forgot-email" placeholder="votre@email.com"/></div>
+      </div>
+      <button class="auth-btn" onclick="doForgot()"><i class="ti ti-send" style="margin-right:6px"></i>Envoyer le lien</button>
+      <div style="text-align:center;margin-top:14px">
+        <button class="auth-link" onclick="switchAuthTab('login')">← Retour à la connexion</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== APP WRAPPER ===== -->
+<div id="app-wrap" style="padding:20px;min-height:100vh;display:none">
+<div style="position:relative">
+<div class="shell">
+
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon"><i class="ti ti-school" style="color:#fff;font-size:18px"></i></div>
+    <div class="logo-name">GestBourse</div>
+    <div class="logo-sub">Gestion des bourses</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Principal</div>
+    <button class="ni on" onclick="go('dash',this)"><i class="ti ti-layout-dashboard"></i> Tableau de bord</button>
+    <div class="nav-label">Programmes</div>
+    <button class="ni" onclick="go('prog',this)"><i class="ti ti-certificate"></i> Programmes</button>
+    <button class="ni" onclick="go('cand',this)"><i class="ti ti-file-text"></i> Candidatures <span class="nb">14</span></button>
+    <div class="nav-label">Bénéficiaires</div>
+    <button class="ni" onclick="go('benef',this)"><i class="ti ti-users"></i> Bénéficiaires</button>
+    <button class="ni" onclick="go('pay',this)"><i class="ti ti-wallet"></i> Paiements</button>
+    <div class="nav-label">Analyse</div>
+    <button class="ni" onclick="go('rapport',this)"><i class="ti ti-chart-bar"></i> Rapports</button>
+    <button class="ni" onclick="go('audit',this)"><i class="ti ti-list-check"></i> Journal d'audit</button>
+    <div class="nav-label" id="admin-nav-section" style="display:none">Administration</div>
+    <button class="ni" id="nav-users" onclick="go('users',this)" style="display:none"><i class="ti ti-user-cog"></i> Utilisateurs</button>
+    <button class="ni" id="nav-param" onclick="go('param',this)" style="display:none"><i class="ti ti-settings"></i> Paramètres</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-chip" onclick="toggleUserMenu()">
+      <div class="ava" style="background:#1D9E75" id="app-ava">SA</div>
+      <div class="user-info">
+        <div class="user-name" id="app-user-name">Super Admin</div>
+        <div class="user-role" id="app-user-role">Administrateur</div>
+      </div>
+      <i class="ti ti-dots-vertical" style="color:rgba(255,255,255,.3);font-size:14px"></i>
+    </div>
+    <div class="user-menu" id="user-menu">
+      <button class="um-item" onclick="go('param',null);closeUserMenu()"><i class="ti ti-user"></i> Mon profil</button>
+      <button class="um-item" onclick="go('param',null);closeUserMenu()"><i class="ti ti-settings"></i> Paramètres</button>
+      <button class="um-item danger" onclick="doLogout()"><i class="ti ti-logout"></i> Se déconnecter</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-title" id="tb-title">Tableau de bord</div>
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input type="text" placeholder="Rechercher..." oninput="doSearch(this.value)" id="srch"/>
+    </div>
+    <button class="tb-btn" onclick="openM('m-notif')" aria-label="Notifications">
+      <i class="ti ti-bell"></i>
+      <div class="notif-dot"></div>
+    </button>
+    <button class="tb-btn" onclick="toast('Rapport exporté en PDF')"><i class="ti ti-download"></i></button>
+    <button class="tb-btn prim" id="tb-action" onclick="tbAction()"><i class="ti ti-plus"></i> <span id="tb-action-lbl">Nouveau</span></button>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="pg on" id="pg-dash">
+      <div class="g4">
+        <div class="kpi" onclick="go('benef',null)">
+          <div class="kpi-icon" style="background:#E1F5EE"><i class="ti ti-users" style="color:#1D9E75;font-size:20px"></i></div>
+          <div class="kpi-val">1 284</div>
+          <div class="kpi-label">Bénéficiaires actifs</div>
+          <div class="kpi-trend up"><i class="ti ti-trending-up" style="font-size:12px"></i> +48 ce mois</div>
+        </div>
+        <div class="kpi" onclick="go('pay',null)">
+          <div class="kpi-icon" style="background:#E6F1FB"><i class="ti ti-wallet" style="color:#185FA5;font-size:20px"></i></div>
+          <div class="kpi-val">482M</div>
+          <div class="kpi-label">Budget décaissé (FCFA)</div>
+          <div class="kpi-trend up"><i class="ti ti-trending-up" style="font-size:12px"></i> +12% vs 2023</div>
+        </div>
+        <div class="kpi" onclick="go('cand',null)">
+          <div class="kpi-icon" style="background:#FAEEDA"><i class="ti ti-file-text" style="color:#BA7517;font-size:20px"></i></div>
+          <div class="kpi-val">14</div>
+          <div class="kpi-label">Candidatures en attente</div>
+          <div class="kpi-trend dn"><i class="ti ti-alert-circle" style="font-size:12px"></i> À traiter</div>
+        </div>
+        <div class="kpi" onclick="go('prog',null)">
+          <div class="kpi-icon" style="background:#EEEDFE"><i class="ti ti-certificate" style="color:#534AB7;font-size:20px"></i></div>
+          <div class="kpi-val">7</div>
+          <div class="kpi-label">Programmes actifs</div>
+          <div class="kpi-trend up"><i class="ti ti-check" style="font-size:12px"></i> 3 types</div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd">
+            <div><div class="card-title">Décaissements mensuels</div><div class="card-sub">en millions FCFA — 2024</div></div>
+            <button class="tb-btn" onclick="go('rapport',null)" style="font-size:11px">Voir rapport</button>
+          </div>
+          <div class="bar-chart" id="barchart"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Répartition par type</div></div>
+          <div class="donut-wrap">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#f0f4f8" stroke-width="16"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#185FA5" stroke-width="16" stroke-dasharray="90 136" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#1D9E75" stroke-width="16" stroke-dasharray="54 172" stroke-dashoffset="-90" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#534AB7" stroke-width="16" stroke-dasharray="82 144" stroke-dashoffset="-144" transform="rotate(-90 50 50)"/>
+              <text x="50" y="48" text-anchor="middle" font-size="11" font-weight="500" fill="#1a2a3a">1 284</text>
+              <text x="50" y="60" text-anchor="middle" font-size="9" fill="#6b7c93">bourses</text>
+            </svg>
+            <div class="leg">
+              <div class="leg-item" onclick="go('prog',null)"><div class="leg-dot" style="background:#185FA5"></div>Académiques <span class="leg-pct">40%</span></div>
+              <div class="leg-item" onclick="go('prog',null)"><div class="leg-dot" style="background:#1D9E75"></div>Gouvernementales <span class="leg-pct">24%</span></div>
+              <div class="leg-item" onclick="go('prog',null)"><div class="leg-dot" style="background:#534AB7"></div>Entreprises/ONG <span class="leg-pct">36%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">Candidatures récentes</div>
+            <button class="tb-btn" onclick="go('cand',null)" style="font-size:11px">Voir tout</button>
+          </div>
+          <table>
+            <thead><tr><th>Candidat</th><th>Programme</th><th>Statut</th></tr></thead>
+            <tbody>
+              <tr onclick="openCand('Kokou Mensah','Excellence 2024','82','en_attente')"><td><div class="name-cell"><div class="ava-sm ava-b">KM</div>Kokou Mensah</div></td><td>Excellence 2024</td><td><span class="tag t-pend">En attente</span></td></tr>
+              <tr onclick="openCand('Aïcha Diallo','FONAC Gov','91','revision')"><td><div class="name-cell"><div class="ava-sm ava-g">AD</div>Aïcha Diallo</div></td><td>FONAC Gov</td><td><span class="tag t-rev">En révision</span></td></tr>
+              <tr onclick="openCand('Jean-Pierre Avohou','Orange Fellows','78','ok')"><td><div class="name-cell"><div class="ava-sm ava-a">JP</div>Jean-Pierre Avohou</div></td><td>Orange Fellows</td><td><span class="tag t-ok">Approuvé</span></td></tr>
+              <tr onclick="openCand('Fatoumata Sow','Excellence 2024','58','rej')"><td><div class="name-cell"><div class="ava-sm ava-r">FS</div>Fatoumata Sow</div></td><td>Excellence 2024</td><td><span class="tag t-rej">Rejeté</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Activité récente</div></div>
+          <div class="timeline">
+            <div class="tl-item" style="cursor:pointer" onclick="go('pay',null)"><div class="tl-dot" style="background:#1D9E75"></div><div class="tl-date">Aujourd'hui 09:14</div><div class="tl-text">Paiement 450 000 F → Kofi Adadzi <span class="tl-badge" style="background:#E1F5EE;color:#085041">Paiement</span></div></div>
+            <div class="tl-item" style="cursor:pointer" onclick="go('cand',null)"><div class="tl-dot" style="background:#185FA5"></div><div class="tl-date">Hier 15:32</div><div class="tl-text">Nouvelle candidature — Excellence 2024 <span class="tl-badge" style="background:#E6F1FB;color:#0C447C">Candidature</span></div></div>
+            <div class="tl-item" style="cursor:pointer" onclick="go('prog',null)"><div class="tl-dot" style="background:#534AB7"></div><div class="tl-date">23 mai 11:00</div><div class="tl-text">Programme FONAC Gov ouvert <span class="tl-badge" style="background:#EEEDFE;color:#3C3489">Programme</span></div></div>
+            <div class="tl-item" style="cursor:pointer" onclick="go('rapport',null)"><div class="tl-dot" style="background:#BA7517"></div><div class="tl-date">20 mai 09:00</div><div class="tl-text">Rapport Q1 2024 généré <span class="tl-badge" style="background:#FAEEDA;color:#633806">Rapport</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRAMMES -->
+    <div class="pg" id="pg-prog">
+      <div class="sec-hd">
+        <div><div class="sec-title">Programmes de bourses</div><div style="font-size:11px;color:#6b7c93;margin-top:2px">7 programmes — 3 types</div></div>
+        <div style="display:flex;gap:8px">
+          <select style="border:0.5px solid #dde3eb;border-radius:8px;padding:6px 10px;font-size:12px;background:#fff;color:#1a2a3a;font-family:var(--font-body)" onchange="filterProg(this.value)">
+            <option value="">Tous types</option><option value="acad">Académique</option><option value="gouv">Gouvernemental</option><option value="ong">Entreprise/ONG</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px" id="prog-grid"></div>
+    </div>
+
+    <!-- CANDIDATURES -->
+    <div class="pg" id="pg-cand">
+      <div class="tab-bar">
+        <div class="tab on" onclick="fTab(this,'all')">Toutes (47)</div>
+        <div class="tab" onclick="fTab(this,'pend')">En attente (14)</div>
+        <div class="tab" onclick="fTab(this,'rev')">En révision (8)</div>
+        <div class="tab" onclick="fTab(this,'ok')">Approuvées (19)</div>
+        <div class="tab" onclick="fTab(this,'rej')">Rejetées (6)</div>
+      </div>
+      <div class="filter-wrap">
+        <span class="chip on" onclick="tChip(this)">Tous programmes</span>
+        <span class="chip" onclick="tChip(this)">Excellence 2024</span>
+        <span class="chip" onclick="tChip(this)">FONAC Gov</span>
+        <span class="chip" onclick="tChip(this)">Orange Fellows</span>
+        <span class="chip" onclick="tChip(this)">Bourse Nationale</span>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead><tr><th>N°</th><th>Candidat</th><th>Programme</th><th>Domaine</th><th>Score</th><th>Soumission</th><th>Statut</th><th style="width:80px">Actions</th></tr></thead>
+          <tbody id="cand-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BENEFICIAIRES -->
+    <div class="pg" id="pg-benef">
+      <div class="sec-hd">
+        <div><div class="sec-title">Bénéficiaires</div><div style="font-size:11px;color:#6b7c93;margin-top:2px">1 284 actifs</div></div>
+        <div style="display:flex;gap:8px">
+          <select style="border:0.5px solid #dde3eb;border-radius:8px;padding:6px 10px;font-size:12px;background:#fff;color:#1a2a3a;font-family:var(--font-body)"><option>Tous programmes</option><option>Excellence 2024</option><option>FONAC Gov</option><option>Orange Fellows</option></select>
+          <button class="tb-btn" onclick="toast('Export CSV téléchargé')"><i class="ti ti-download"></i> Exporter</button>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead><tr><th>Matricule</th><th>Bénéficiaire</th><th>Programme</th><th>Établissement</th><th>Montant/an</th><th>Statut</th><th style="width:60px"></th></tr></thead>
+          <tbody id="benef-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAIEMENTS -->
+    <div class="pg" id="pg-pay">
+      <div class="pmt-summary">
+        <div class="pmt-kpi" onclick="toast('38 400 000 FCFA décaissés ce mois')"><div class="pmt-val">38,4M</div><div class="pmt-lbl">Décaissé ce mois</div></div>
+        <div class="pmt-kpi" onclick="toast('83 paiements en attente')"><div class="pmt-val" style="color:#BA7517">6,2M</div><div class="pmt-lbl">En attente</div></div>
+        <div class="pmt-kpi" onclick="toast('Taux de succès : 98.4%')"><div class="pmt-val" style="color:#1D9E75">98,4%</div><div class="pmt-lbl">Taux de succès</div></div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab on" onclick="fTab(this,'all')">Tous les paiements</div>
+        <div class="tab" onclick="fTab(this,'pend')">En attente (83)</div>
+        <div class="tab" onclick="fTab(this,'grp')">Virements groupés</div>
+        <div class="tab" onclick="fTab(this,'hist')">Historique</div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table>
+          <thead><tr><th>Référence</th><th>Bénéficiaire</th><th>Programme</th><th>Montant</th><th>Mode</th><th>Date</th><th>Statut</th></tr></thead>
+          <tbody id="pay-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RAPPORTS -->
+    <div class="pg" id="pg-rapport">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Générer un rapport</div></div>
+          <div class="app-fg"><label>Type de rapport</label>
+            <select><option>Décaissement mensuel</option><option>Liste des bénéficiaires</option><option>Performance des programmes</option><option>Rapport financier annuel</option><option>Rapport d'audit</option></select>
+          </div>
+          <div class="form-row">
+            <div class="app-fg"><label>Date de début</label><input type="date" value="2024-01-01"/></div>
+            <div class="app-fg"><label>Date de fin</label><input type="date" value="2024-06-01"/></div>
+          </div>
+          <div class="app-fg"><label>Programme</label>
+            <select><option>Tous les programmes</option><option>Excellence 2024</option><option>FONAC Gov</option><option>Orange Fellows</option></select>
+          </div>
+          <div class="app-fg"><label>Format d'export</label>
+            <select><option>PDF</option><option>Excel (XLSX)</option><option>CSV</option></select>
+          </div>
+          <button class="mbtn prim" onclick="toast('Rapport généré — téléchargement en cours...')"><i class="ti ti-file-download"></i> Générer le rapport</button>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Indicateurs clés 2024</div></div>
+          <div class="stat-row"><span class="stat-label">Taux de renouvellement</span><span class="stat-val">87%</span></div>
+          <div class="stat-row"><span class="stat-label">Délai moyen de traitement</span><span class="stat-val">12 jours</span></div>
+          <div class="stat-row"><span class="stat-label">Femmes bénéficiaires</span><span class="stat-val">52%</span></div>
+          <div class="stat-row"><span class="stat-label">Nouveaux bénéficiaires</span><span class="stat-val up">+48</span></div>
+          <div class="stat-row"><span class="stat-label">Budget utilisé</span><span class="stat-val">78% de 618M</span></div>
+          <div class="prog-bg" style="margin:4px 0 10px"><div class="prog-fill" style="width:78%"></div></div>
+          <div class="stat-row"><span class="stat-label">Paiements dans les délais</span><span class="stat-val up">98,4%</span></div>
+          <div class="stat-row"><span class="stat-label">Taux d'abandon</span><span class="stat-val dn">2,1%</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Rapports enregistrés</div></div>
+        <table>
+          <thead><tr><th>Rapport</th><th>Période</th><th>Généré le</th><th>Format</th><th></th></tr></thead>
+          <tbody>
+            <tr onclick="toast('Téléchargement — Décaissement Q1 2024.pdf')"><td>Décaissement Q1 2024</td><td>Jan–Mar 2024</td><td>02/04/2024</td><td><span class="tag t-rej" style="background:#FBEAF0;color:#72243E">PDF</span></td><td><button class="act-btn" onclick="event.stopPropagation();toast('Téléchargé')"><i class="ti ti-download"></i></button></td></tr>
+            <tr onclick="toast('Téléchargement — Bénéficiaires 2023.xlsx')"><td>Bénéficiaires 2023</td><td>Année 2023</td><td>15/01/2024</td><td><span class="tag t-ok">Excel</span></td><td><button class="act-btn" onclick="event.stopPropagation();toast('Téléchargé')"><i class="ti ti-download"></i></button></td></tr>
+            <tr onclick="toast('Téléchargement — Performance S1 2023.pdf')"><td>Performance S1 2023</td><td>Jan–Jun 2023</td><td>05/07/2023</td><td><span class="tag t-rej" style="background:#FBEAF0;color:#72243E">PDF</span></td><td><button class="act-btn" onclick="event.stopPropagation();toast('Téléchargé')"><i class="ti ti-download"></i></button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AUDIT -->
+    <div class="pg" id="pg-audit">
+      <div class="sec-hd">
+        <div><div class="sec-title">Journal d'audit</div><div style="font-size:11px;color:#6b7c93;margin-top:2px">Toutes les actions tracées</div></div>
+        <button class="tb-btn" onclick="toast('Journal exporté en CSV')"><i class="ti ti-download"></i> Exporter</button>
+      </div>
+      <div class="card" style="padding:0" id="audit-list"></div>
+    </div>
+
+    <!-- UTILISATEURS (admin only) -->
+    <div class="pg" id="pg-users">
+      <div class="sec-hd">
+        <div><div class="sec-title">Utilisateurs du système</div><div style="font-size:11px;color:#6b7c93;margin-top:2px" id="users-subtitle">Gestion des accès</div></div>
+        <button class="tb-btn prim" onclick="openM('m-new-user')"><i class="ti ti-user-plus"></i> Ajouter</button>
+      </div>
+      <!-- Comptes en attente d'activation -->
+      <div id="pending-accounts-section" style="margin-bottom:16px">
+        <div class="card" style="border-color:#BA7517;background:linear-gradient(135deg,#fffbf4,#fff)">
+          <div class="card-hd">
+            <div><div class="card-title" style="color:#BA7517"><i class="ti ti-clock" style="margin-right:5px"></i>Comptes en attente d'activation</div><div class="card-sub">Nouveaux comptes à valider</div></div>
+            <span class="tag t-pend" id="pending-count">2 en attente</span>
+          </div>
+          <div id="pending-list"></div>
+        </div>
+      </div>
+      <div id="users-list"></div>
+    </div>
+
+    <!-- PARAMETRES -->
+    <div class="pg" id="pg-param">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Organisation</div></div>
+          <div class="app-fg"><label>Nom</label><input value="Ministère de l'Enseignement Supérieur"/></div>
+          <div class="app-fg"><label>Email officiel</label><input value="bourses@mes.gouv.bj"/></div>
+          <div class="app-fg"><label>Téléphone</label><input value="+229 21 30 02 16"/></div>
+          <div class="app-fg"><label>Monnaie</label><select><option>FCFA (XOF)</option><option>EUR</option><option>USD</option></select></div>
+          <button class="mbtn prim" onclick="toast('Paramètres enregistrés')"><i class="ti ti-device-floppy"></i> Enregistrer</button>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Notifications</div></div>
+          <div class="param-label">Alertes automatiques</div>
+          <div id="sw-list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title">Paramètres des bourses</div></div>
+        <div class="form-row">
+          <div class="app-fg"><label>Délai max de traitement (jours)</label><input type="number" value="15"/></div>
+          <div class="app-fg"><label>Score minimum d'acceptation (/100)</label><input type="number" value="60"/></div>
+          <div class="app-fg"><label>Période de renouvellement</label><select><option>Annuelle</option><option>Semestrielle</option><option>Trimestrielle</option></select></div>
+          <div class="app-fg"><label>Validation avant paiement</label><select><option>Double validation</option><option>Validation simple</option></select></div>
+        </div>
+        <button class="mbtn prim" onclick="toast('Paramètres des bourses sauvegardés')"><i class="ti ti-device-floppy"></i> Sauvegarder</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="m-notif">
+  <div class="modal" style="width:400px">
+    <div class="modal-hd"><div class="modal-title"><i class="ti ti-bell" style="font-size:16px;margin-right:6px"></i>Notifications</div><button class="close-x" onclick="closeM('m-notif')"><i class="ti ti-x"></i></button></div>
+    <div class="notif-item" onclick="go('cand',null);closeM('m-notif')"><div class="notif-icon" style="background:#FAEEDA"><i class="ti ti-alert-circle" style="color:#BA7517"></i></div><div class="notif-body"><div class="notif-text">14 candidatures en attente de traitement</div><div class="notif-time">Aujourd'hui</div></div></div>
+    <div class="notif-item" onclick="go('pay',null);closeM('m-notif')"><div class="notif-icon" style="background:#E1F5EE"><i class="ti ti-check" style="color:#1D9E75"></i></div><div class="notif-body"><div class="notif-text">Virement groupé de Mai — succès</div><div class="notif-time">Hier 15:00</div></div></div>
+    <div class="notif-item" onclick="go('prog',null);closeM('m-notif')"><div class="notif-icon" style="background:#E6F1FB"><i class="ti ti-info-circle" style="color:#185FA5"></i></div><div class="notif-body"><div class="notif-text">FONAC Gov — date limite dans 5 jours</div><div class="notif-time">Il y a 2 jours</div></div></div>
+    <div class="notif-item" onclick="go('pay',null);closeM('m-notif')"><div class="notif-icon" style="background:#FCEBEB"><i class="ti ti-x-circle" style="color:#A32D2D"></i></div><div class="notif-body"><div class="notif-text">Échec paiement PAY-20240605 — compte invalide</div><div class="notif-time">31/05/2024</div></div></div>
+    <div style="margin-top:12px;text-align:center"><button class="mbtn" onclick="toast('Toutes les notifications marquées comme lues');closeM('m-notif')" style="width:100%;justify-content:center">Tout marquer comme lu</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-cand">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title" id="m-cand-title">Dossier de candidature</div><button class="close-x" onclick="closeM('m-cand')"><i class="ti ti-x"></i></button></div>
+    <div class="score-ring">
+      <div class="score-circle" id="m-score-circle" style="background:#E6F1FB;color:#0C447C"></div>
+      <div class="score-info">
+        <div class="score-name" id="m-score-name"></div>
+        <div class="score-prog" id="m-score-prog"></div>
+        <div style="margin-top:4px" id="m-score-tag"></div>
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:10px">
+      <div><div style="font-size:11px;color:#6b7c93;margin-bottom:3px">Score académique</div><div style="font-size:14px;font-weight:500" id="m-score-val"></div></div>
+      <div><div style="font-size:11px;color:#6b7c93;margin-bottom:3px">Revenu familial</div><div style="font-size:14px;font-weight:500">180 000 F/mois</div></div>
+    </div>
+    <div style="font-size:11px;color:#6b7c93;margin-bottom:6px;font-weight:500">Documents soumis</div>
+    <div class="doc-tags">
+      <span class="doc-tag doc-ok"><i class="ti ti-check"></i> Relevés de notes</span>
+      <span class="doc-tag doc-ok"><i class="ti ti-check"></i> Pièce d'identité</span>
+      <span class="doc-tag doc-ok"><i class="ti ti-check"></i> Lettre de motivation</span>
+      <span class="doc-tag doc-miss" id="m-miss-doc"><i class="ti ti-alert-circle"></i> Attestation revenus</span>
+    </div>
+    <div class="app-fg" style="margin-top:12px"><label>Commentaire</label><textarea placeholder="Ajouter un commentaire sur ce dossier..."></textarea></div>
+    <div class="btn-row">
+      <button class="mbtn ok" onclick="toast('Candidature approuvée ✓');closeM('m-cand')"><i class="ti ti-check"></i> Approuver</button>
+      <button class="mbtn danger" onclick="toast('Candidature rejetée');closeM('m-cand')"><i class="ti ti-x"></i> Rejeter</button>
+      <button class="mbtn" onclick="toast('Mis en révision');closeM('m-cand')"><i class="ti ti-clock"></i> En révision</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-benef">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title" id="m-benef-title">Fiche bénéficiaire</div><button class="close-x" onclick="closeM('m-benef')"><i class="ti ti-x"></i></button></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#f8fafb;border-radius:8px;margin-bottom:14px">
+      <div class="ava" style="width:44px;height:44px;font-size:15px;background:#185FA5" id="m-benef-ava"></div>
+      <div>
+        <div style="font-size:14px;font-weight:500" id="m-benef-name"></div>
+        <div style="font-size:12px;color:#6b7c93" id="m-benef-prog"></div>
+      </div>
+      <div style="margin-left:auto" id="m-benef-status"></div>
+    </div>
+    <div class="detail-row"><span class="detail-key">Matricule</span><span class="detail-val" id="m-benef-mat"></span></div>
+    <div class="detail-row"><span class="detail-key">Établissement</span><span class="detail-val" id="m-benef-etab"></span></div>
+    <div class="detail-row"><span class="detail-key">Domaine</span><span class="detail-val" id="m-benef-dom"></span></div>
+    <div class="detail-row"><span class="detail-key">Montant annuel</span><span class="detail-val" id="m-benef-mnt"></span></div>
+    <div class="detail-row"><span class="detail-key">IBAN / Mobile Money</span><span class="detail-val" style="font-size:11px">BJ66 BJ069 01161 200167498 18</span></div>
+    <div style="font-size:11px;font-weight:500;margin:12px 0 8px">Derniers paiements</div>
+    <table><thead><tr><th>Période</th><th>Montant</th><th>Statut</th></tr></thead>
+    <tbody><tr><td>Juin 2024</td><td>150 000 F</td><td><span class="tag t-ok">Payé</span></td></tr><tr><td>Mai 2024</td><td>150 000 F</td><td><span class="tag t-ok">Payé</span></td></tr><tr><td>Avr 2024</td><td>150 000 F</td><td><span class="tag t-ok">Payé</span></td></tr></tbody></table>
+    <div class="btn-row">
+      <button class="mbtn prim" onclick="toast('Paiement initié');closeM('m-benef')"><i class="ti ti-send"></i> Initier paiement</button>
+      <button class="mbtn" onclick="toast('Fiche modifiée');closeM('m-benef')"><i class="ti ti-edit"></i> Modifier</button>
+      <button class="mbtn danger" onclick="toast('Bourse suspendue');closeM('m-benef')"><i class="ti ti-pause"></i> Suspendre</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-prog">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title" id="m-prog-title">Programme</div><button class="close-x" onclick="closeM('m-prog')"><i class="ti ti-x"></i></button></div>
+    <div class="form-row">
+      <div class="app-fg"><label>Nom du programme</label><input id="m-prog-nom"/></div>
+      <div class="app-fg"><label>Type</label><select><option>Académique</option><option>Gouvernemental</option><option>Entreprise/ONG</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="app-fg"><label>Montant annuel (FCFA)</label><input type="number" id="m-prog-mnt"/></div>
+      <div class="app-fg"><label>Nb max bénéficiaires</label><input type="number" id="m-prog-nb"/></div>
+    </div>
+    <div class="form-row">
+      <div class="app-fg"><label>Ouverture candidatures</label><input type="date" value="2024-09-01"/></div>
+      <div class="app-fg"><label>Clôture candidatures</label><input type="date" value="2024-10-31"/></div>
+    </div>
+    <div class="app-fg"><label>Critères d'éligibilité</label><textarea id="m-prog-crit"></textarea></div>
+    <div class="app-fg"><label>Statut</label><select><option>Actif</option><option>Fermé</option><option>Brouillon</option></select></div>
+    <div class="btn-row">
+      <button class="mbtn prim" onclick="toast('Programme enregistré');closeM('m-prog')"><i class="ti ti-device-floppy"></i> Enregistrer</button>
+      <button class="mbtn" onclick="closeM('m-prog')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-virement">
+  <div class="modal" style="width:420px">
+    <div class="modal-hd"><div class="modal-title">Virement groupé</div><button class="close-x" onclick="closeM('m-virement')"><i class="ti ti-x"></i></button></div>
+    <div class="app-fg"><label>Programme</label><select><option>Tous les programmes</option><option>Excellence 2024</option><option>FONAC Gov</option></select></div>
+    <div class="form-row">
+      <div class="app-fg"><label>Période</label><select><option>Juin 2024</option><option>Mai 2024</option><option>Avril 2024</option></select></div>
+      <div class="app-fg"><label>Mode</label><select><option>Mobile Money</option><option>Virement bancaire</option><option>Chèque</option></select></div>
+    </div>
+    <div style="background:#f8fafb;border-radius:8px;padding:14px;margin-bottom:14px">
+      <div style="font-size:11px;color:#6b7c93">Total à décaisser</div>
+      <div style="font-size:24px;font-weight:500;margin:4px 0">38 400 000 FCFA</div>
+      <div style="font-size:11px;color:#6b7c93">512 bénéficiaires concernés</div>
+    </div>
+    <div class="btn-row">
+      <button class="mbtn prim" onclick="toast('Virement groupé lancé — 512 paiements en cours');closeM('m-virement')"><i class="ti ti-send"></i> Lancer le virement</button>
+      <button class="mbtn" onclick="closeM('m-virement')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-new-prog">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title">Nouveau programme</div><button class="close-x" onclick="closeM('m-new-prog')"><i class="ti ti-x"></i></button></div>
+    <div class="app-fg"><label>Nom du programme</label><input placeholder="Ex : Excellence 2025"/></div>
+    <div class="form-row">
+      <div class="app-fg"><label>Type</label><select><option>Académique</option><option>Gouvernemental</option><option>Entreprise/ONG</option></select></div>
+      <div class="app-fg"><label>Montant annuel (FCFA)</label><input type="number" placeholder="600 000"/></div>
+    </div>
+    <div class="form-row">
+      <div class="app-fg"><label>Nb max bénéficiaires</label><input type="number" placeholder="100"/></div>
+      <div class="app-fg"><label>Budget total (FCFA)</label><input type="number" placeholder="60 000 000"/></div>
+    </div>
+    <div class="form-row">
+      <div class="app-fg"><label>Ouverture candidatures</label><input type="date"/></div>
+      <div class="app-fg"><label>Clôture candidatures</label><input type="date"/></div>
+    </div>
+    <div class="app-fg"><label>Critères d'éligibilité</label><textarea placeholder="Définir les critères d'éligibilité..."></textarea></div>
+    <div class="btn-row">
+      <button class="mbtn prim" onclick="toast('Programme créé avec succès !');closeM('m-new-prog')"><i class="ti ti-plus"></i> Créer le programme</button>
+      <button class="mbtn" onclick="closeM('m-new-prog')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-new-cand">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-title">Nouvelle candidature</div><button class="close-x" onclick="closeM('m-new-cand')"><i class="ti ti-x"></i></button></div>
+    <div class="form-row">
+      <div class="app-fg"><label>Nom</label><input placeholder="Nom de famille"/></div>
+      <div class="app-fg"><label>Prénom</label><input placeholder="Prénom"/></div>
+    </div>
+    <div class="form-row">
+      <div class="app-fg"><label>Email</label><input type="email" placeholder="email@exemple.com"/></div>
+      <div class="app-fg"><label>Téléphone</label><input placeholder="+229..."/></div>
+    </div>
+    <div class="form-row">
+      <div class="app-fg"><label>Programme</label><select><option>Excellence 2024</option><option>FONAC Gov</option><option>Orange Fellows</option><option>Bourse Nationale</option></select></div>
+      <div class="app-fg"><label>Niveau d'études</label><select><option>Licence 1</option><option>Licence 2</option><option>Licence 3</option><option>Master 1</option><option>Master 2</option><option>Doctorat</option></select></div>
+    </div>
+    <div class="app-fg"><label>Domaine d'études</label><input placeholder="Informatique, Médecine, Droit..."/></div>
+    <div class="app-fg"><label>Score académique (/100)</label><input type="number" min="0" max="100" placeholder="85"/></div>
+    <div class="btn-row">
+      <button class="mbtn prim" onclick="toast('Candidature soumise avec succès !');closeM('m-new-cand')"><i class="ti ti-check"></i> Soumettre</button>
+      <button class="mbtn" onclick="closeM('m-new-cand')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="m-new-user">
+  <div class="modal" style="width:420px">
+    <div class="modal-hd"><div class="modal-title">Nouvel utilisateur</div><button class="close-x" onclick="closeM('m-new-user')"><i class="ti ti-x"></i></button></div>
+    <div class="form-row">
+      <div class="app-fg"><label>Nom complet</label><input placeholder="Prénom Nom"/></div>
+      <div class="app-fg"><label>Email</label><input type="email" placeholder="user@gestbourse.bj"/></div>
+    </div>
+    <div class="form-row">
+      <div class="app-fg"><label>Rôle</label><select><option>Agent</option><option>Responsable</option><option>Administrateur</option><option>Super Admin</option></select></div>
+      <div class="app-fg"><label>Mot de passe temporaire</label><input type="password" placeholder="••••••••"/></div>
+    </div>
+    <div class="btn-row">
+      <button class="mbtn prim" onclick="toast('Utilisateur créé — invitation envoyée par email');closeM('m-new-user')"><i class="ti ti-user-plus"></i> Créer l'utilisateur</button>
+      <button class="mbtn" onclick="closeM('m-new-user')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="snackbar" id="snack"></div>
+
+</div><!-- end app-wrap -->
+
+<script>
+// ===== AUTH DATA =====
+var USERS = [
+  {email:'admin@gestbourse.bj', pwd:'Admin2024!', role:'superadmin', name:'Super Admin', init:'SA', avaColor:'#185FA5'},
+  {email:'agent@gestbourse.bj', pwd:'Agent123', role:'agent', name:'Agent Gnansounou', init:'AG', avaColor:'#1D9E75'},
+  {email:'resp@gestbourse.bj', pwd:'Resp123', role:'resp', name:'Resp. Koudougou', init:'RK', avaColor:'#BA7517'}
+];
+
+var pendingAccounts = [
+  {name:'Amos Zinsou', email:'amos.zinsou@gmail.com', role:'agent', date:'05/06/2024'},
+  {name:'Carine Hodonou', email:'c.hodonou@mes.gouv.bj', role:'resp', date:'04/06/2024'}
+];
+
+var currentUser = null;
+
+// ===== AUTH FUNCTIONS =====
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-screen').forEach(function(s){s.classList.remove('on')});
+  document.querySelectorAll('.auth-tab').forEach(function(t){t.classList.remove('on')});
+  var s = document.getElementById('screen-'+tab);
+  if(s) s.classList.add('on');
+  var t = document.getElementById('tab-'+tab);
+  if(t) t.classList.add('on');
+  // hide errors
+  ['login-err','reg-err','reg-ok','forgot-ok'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.classList.remove('show');
+  });
+}
+
+function showAuthErr(id, msg) {
+  var el = document.getElementById(id);
+  if(msg) document.getElementById(id+'-msg').textContent = msg;
+  el.classList.add('show');
+}
+
+function doLogin() {
+  var email = document.getElementById('login-email').value.trim().toLowerCase();
+  var pwd = document.getElementById('login-pwd').value;
+  var user = USERS.find(function(u){ return u.email===email && u.pwd===pwd; });
+  if(!user) { showAuthErr('login-err','Email ou mot de passe incorrect.'); return; }
+  launchApp(user);
+}
+
+function quickLogin(type) {
+  var map = {admin: USERS[0], agent: USERS[1], resp: USERS[2]};
+  launchApp(map[type]);
+}
+
+function doRegister() {
+  var prenom = document.getElementById('reg-prenom').value.trim();
+  var nom = document.getElementById('reg-nom').value.trim();
+  var email = document.getElementById('reg-email').value.trim();
+  var pwd = document.getElementById('reg-pwd').value;
+  var pwd2 = document.getElementById('reg-pwd2').value;
+  var role = document.getElementById('reg-role').value;
+  document.getElementById('reg-err').classList.remove('show');
+  document.getElementById('reg-ok').classList.remove('show');
+  if(!prenom||!nom||!email||!pwd) { showAuthErr('reg-err','Tous les champs sont obligatoires.'); return; }
+  if(!email.includes('@')) { showAuthErr('reg-err','Adresse email invalide.'); return; }
+  if(pwd.length<8) { showAuthErr('reg-err','Le mot de passe doit contenir au moins 8 caractères.'); return; }
+  if(pwd!==pwd2) { showAuthErr('reg-err','Les mots de passe ne correspondent pas.'); return; }
+  if(USERS.find(function(u){return u.email===email.toLowerCase();})) { showAuthErr('reg-err','Un compte avec cet email existe déjà.'); return; }
+  // Add to pending
+  pendingAccounts.push({name:prenom+' '+nom, email:email.toLowerCase(), role:role, date:new Date().toLocaleDateString('fr-FR')});
+  document.getElementById('reg-ok').classList.add('show');
+  // Clear form
+  ['reg-prenom','reg-nom','reg-email','reg-pwd','reg-pwd2'].forEach(function(id){document.getElementById(id).value=''});
+  document.getElementById('pw-bar').className='pw-strength';
+  document.getElementById('pw-hint').textContent='Entrez un mot de passe';
+}
+
+function doForgot() {
+  var email = document.getElementById('forgot-email').value.trim();
+  if(!email||!email.includes('@')) { return; }
+  document.getElementById('forgot-ok').classList.add('show');
+  document.getElementById('forgot-email').value='';
+}
+
+function checkPwStrength(val) {
+  var bar = document.getElementById('pw-bar');
+  var hint = document.getElementById('pw-hint');
+  if(!val) { bar.className='pw-strength'; hint.textContent='Entrez un mot de passe'; return; }
+  var score = 0;
+  if(val.length>=8) score++;
+  if(/[A-Z]/.test(val)) score++;
+  if(/[0-9]/.test(val)) score++;
+  if(/[^A-Za-z0-9]/.test(val)) score++;
+  var classes = ['','pw-s1','pw-s2','pw-s3','pw-s4'];
+  var hints = ['','Très faible','Faible','Moyen','Fort ✓'];
+  bar.className = 'pw-strength ' + classes[score];
+  hint.textContent = hints[score] || '';
+}
+
+function launchApp(user) {
+  currentUser = user;
+  document.getElementById('auth-wrap').style.display='none';
+  document.getElementById('app-wrap').style.display='block';
+  // Update user in sidebar
+  document.getElementById('app-ava').textContent = user.init;
+  document.getElementById('app-ava').style.background = user.avaColor;
+  document.getElementById('app-user-name').textContent = user.name;
+  var roleLabels = {superadmin:'Super Administrateur', agent:'Agent de traitement', resp:'Responsable'};
+  document.getElementById('app-user-role').textContent = roleLabels[user.role]||user.role;
+  // Show admin sections only for superadmin
+  var isAdmin = user.role==='superadmin';
+  document.getElementById('admin-nav-section').style.display = isAdmin?'':'none';
+  document.getElementById('nav-users').style.display = isAdmin?'':'none';
+  document.getElementById('nav-param').style.display = isAdmin?'':'none';
+  // Init data
+  initAppData();
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app-wrap').style.display='none';
+  document.getElementById('auth-wrap').style.display='flex';
+  document.getElementById('login-email').value='';
+  document.getElementById('login-pwd').value='';
+  document.getElementById('login-err').classList.remove('show');
+  closeUserMenu();
+}
+
+function toggleUserMenu() {
+  document.getElementById('user-menu').classList.toggle('show');
+}
+function closeUserMenu() {
+  document.getElementById('user-menu').classList.remove('show');
+}
+document.addEventListener('click', function(e) {
+  if(!e.target.closest('.user-chip')) closeUserMenu();
+});
+
+// ===== APP FUNCTIONS =====
+var PAGES={
+  dash:{title:'Tableau de bord',action:'Nouveau'},
+  prog:{title:'Programmes de bourses',action:'Nouveau programme'},
+  cand:{title:'Candidatures',action:'Nouvelle candidature'},
+  benef:{title:'Bénéficiaires',action:'Ajouter bénéficiaire'},
+  pay:{title:'Paiements',action:'Virement groupé'},
+  rapport:{title:'Rapports',action:'Générer rapport'},
+  audit:{title:'Journal d\'audit',action:'Exporter'},
+  users:{title:'Utilisateurs',action:'Ajouter utilisateur'},
+  param:{title:'Paramètres',action:'Enregistrer'}
+};
+
+var curPage='dash';
+function go(page, navEl) {
+  if(!PAGES[page]) return;
+  curPage = page;
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on')});
+  document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('on')});
+  document.getElementById('pg-'+page).classList.add('on');
+  if(navEl) navEl.classList.add('on');
+  document.getElementById('tb-title').textContent = PAGES[page].title;
+  document.getElementById('tb-action-lbl').textContent = PAGES[page].action;
+}
+
+function tbAction() {
+  var m={prog:'m-new-prog',cand:'m-new-cand',pay:'m-virement',users:'m-new-user'};
+  if(m[curPage]) openM(m[curPage]); else toast('Action : '+PAGES[curPage].action);
+}
+
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+function fTab(el,k){document.querySelectorAll('.tab-bar .tab').forEach(function(t){t.classList.remove('on')});el.classList.add('on')}
+function tChip(el){document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});el.classList.add('on')}
+
+function toast(msg){
+  var s=document.getElementById('snack');
+  s.textContent=msg;s.classList.add('show');
+  clearTimeout(s._t);s._t=setTimeout(function(){s.classList.remove('show')},2800);
+}
+
+function doSearch(v) {
+  if(v.length>1) toast('Recherche : "'+v+'"');
+}
+
+function filterProg(v) {
+  var cards=document.querySelectorAll('.prog-card');
+  cards.forEach(function(c){c.style.display=(v&&c.dataset.type!==v)?'none':'';});
+}
+
+function openCand(nom,prog,score,st){
+  var stMap={en_attente:{cls:'t-pend',lbl:'En attente'},revision:{cls:'t-rev',lbl:'En révision'},ok:{cls:'t-ok',lbl:'Approuvé'},rej:{cls:'t-rej',lbl:'Rejeté'}};
+  var s=stMap[st]||stMap.en_attente;
+  document.getElementById('m-cand-title').textContent='Dossier — '+nom;
+  document.getElementById('m-score-circle').textContent=score+'/100';
+  document.getElementById('m-score-circle').style.background=parseInt(score)>=70?'#E1F5EE':'#FAEEDA';
+  document.getElementById('m-score-circle').style.color=parseInt(score)>=70?'#085041':'#633806';
+  document.getElementById('m-score-name').textContent=nom;
+  document.getElementById('m-score-prog').textContent=prog;
+  document.getElementById('m-score-tag').innerHTML='<span class="tag '+s.cls+'">'+s.lbl+'</span>';
+  document.getElementById('m-score-val').textContent=score+'/100';
+  openM('m-cand');
+}
+
+function openBenef(nom,prog,mat,etab,dom,mnt,st,stl){
+  document.getElementById('m-benef-title').textContent='Fiche — '+nom;
+  document.getElementById('m-benef-ava').textContent=nom.split(' ').map(function(w){return w[0]}).join('').slice(0,2);
+  document.getElementById('m-benef-name').textContent=nom;
+  document.getElementById('m-benef-prog').textContent=prog;
+  document.getElementById('m-benef-mat').textContent=mat;
+  document.getElementById('m-benef-etab').textContent=etab;
+  document.getElementById('m-benef-dom').textContent=dom;
+  document.getElementById('m-benef-mnt').textContent=mnt+' / an';
+  document.getElementById('m-benef-status').innerHTML='<span class="tag t-ok">'+stl+'</span>';
+  openM('m-benef');
+}
+
+function initAppData() {
+  // Bar chart
+  var bc=document.getElementById('barchart');
+  if(bc&&!bc.dataset.done){
+    bc.dataset.done='1';
+    var months=['Jan','Fév','Mar','Avr','Mai','Jun'],vals=[28,34,41,38,52,38];
+    var mx=Math.max.apply(null,vals);
+    months.forEach(function(m,i){
+      var w=document.createElement('div');w.className='bc-col';
+      w.onclick=function(){toast(m+' 2024 : '+vals[i]+'M FCFA décaissés')};
+      w.innerHTML='<div class="bc-val">'+vals[i]+'M</div>'+
+        '<div class="bc-bar" style="height:'+Math.round(vals[i]/mx*100)+'px"></div>'+
+        '<div class="bc-lbl">'+m+'</div>';
+      bc.appendChild(w);
+    });
+  }
+
+  // Programmes grid
+  var pg=document.getElementById('prog-grid');
+  if(pg&&!pg.dataset.done){
+    pg.dataset.done='1';
+    var progs=[
+      {name:'Excellence 2024',type:'Académique',tkey:'acad',icon:'🎓',bg:'#E6F1FB',ic:'#0C447C',benef:180,budget:'108M',pct:62},
+      {name:'FONAC Gov',type:'Gouvernemental',tkey:'gouv',icon:'🏛️',bg:'#E1F5EE',ic:'#085041',benef:320,budget:'192M',pct:45},
+      {name:'Orange Fellows',type:'Entreprise/ONG',tkey:'ong',icon:'🟠',bg:'#FAEEDA',ic:'#633806',benef:50,budget:'30M',pct:88},
+      {name:'Bourse Nationale',type:'Gouvernemental',tkey:'gouv',icon:'🇧🇯',bg:'#E1F5EE',ic:'#085041',benef:450,budget:'135M',pct:55},
+      {name:'Tech4Africa',type:'Entreprise/ONG',tkey:'ong',icon:'💻',bg:'#EEEDFE',ic:'#3C3489',benef:120,budget:'72M',pct:30},
+      {name:'Solidarité WAEMU',type:'Gouvernemental',tkey:'gouv',icon:'🌍',bg:'#EAF3DE',ic:'#27500A',benef:90,budget:'54M',pct:70},
+      {name:'Master Excellence',type:'Académique',tkey:'acad',icon:'📚',bg:'#E6F1FB',ic:'#0C447C',benef:74,budget:'44M',pct:85}
+    ];
+    progs.forEach(function(p){
+      var d=document.createElement('div');
+      d.className='prog-card';d.dataset.type=p.tkey;
+      d.innerHTML='<div class="prog-icon" style="background:'+p.bg+';font-size:22px">'+p.icon+'</div>'+
+        '<div class="prog-name">'+p.name+'</div>'+
+        '<div class="prog-type" style="color:'+p.ic+'">'+p.type+'</div>'+
+        '<div class="prog-stat">'+
+          '<div class="ps-item"><div class="ps-val">'+p.benef+'</div><div class="ps-lbl">Bénéficiaires</div></div>'+
+          '<div class="ps-item"><div class="ps-val">'+p.budget+'</div><div class="ps-lbl">Budget</div></div>'+
+        '</div>'+
+        '<div class="prog-bar-wrap"><div class="prog-bar-bg"><div class="prog-bar-fill" style="width:'+p.pct+'%"></div></div></div>'+
+        '<div style="font-size:10px;color:#6b7c93;margin-top:3px">'+p.pct+'% budget utilisé</div>';
+      d.onclick=function(){
+        document.getElementById('m-prog-nom').value=p.name;
+        document.getElementById('m-prog-mnt').value='600000';
+        document.getElementById('m-prog-nb').value=p.benef;
+        document.getElementById('m-prog-crit').value='Score académique ≥ 14/20. Étudiant en formation initiale.';
+        document.getElementById('m-prog-title').textContent=p.name;
+        openM('m-prog');
+      };
+      pg.appendChild(d);
+    });
+  }
+
+  // Candidatures table
+  var ctb=document.getElementById('cand-tbody');
+  if(ctb&&!ctb.dataset.done){
+    ctb.dataset.done='1';
+    var cands=[
+      {num:'C-2024-047',nom:'Kokou Mensah',prog:'Excellence 2024',dom:'Informatique',score:82,date:'05/06/2024',st:'t-pend',stl:'En attente',stkey:'en_attente'},
+      {num:'C-2024-046',nom:'Aïcha Diallo',prog:'FONAC Gov',dom:'Médecine',score:91,date:'04/06/2024',st:'t-rev',stl:'En révision',stkey:'revision'},
+      {num:'C-2024-045',nom:'Jean-Pierre Avohou',prog:'Orange Fellows',dom:'Droit',score:78,date:'03/06/2024',st:'t-ok',stl:'Approuvé',stkey:'ok'},
+      {num:'C-2024-044',nom:'Fatoumata Sow',prog:'Excellence 2024',dom:'Chimie',score:58,date:'02/06/2024',st:'t-rej',stl:'Rejeté',stkey:'rej'},
+      {num:'C-2024-043',nom:'Roland Dossou',prog:'Bourse Nationale',dom:'Économie',score:75,date:'01/06/2024',st:'t-pend',stl:'En attente',stkey:'en_attente'},
+      {num:'C-2024-042',nom:'Carine Hodonou',prog:'Tech4Africa',dom:'IA & Data',score:95,date:'31/05/2024',st:'t-ok',stl:'Approuvé',stkey:'ok'}
+    ];
+    cands.forEach(function(c){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td style="font-size:11px;color:#a0adb8">'+c.num+'</td>'+
+        '<td style="font-weight:500">'+c.nom+'</td><td>'+c.prog+'</td><td style="color:#6b7c93">'+c.dom+'</td>'+
+        '<td style="font-weight:500">'+c.score+'/100</td>'+
+        '<td style="color:#6b7c93">'+c.date+'</td>'+
+        '<td><span class="tag '+c.st+'">'+c.stl+'</span></td>'+
+        '<td><button class="act-btn ok" onclick="event.stopPropagation();toast(\'Approuvé\')"><i class="ti ti-check"></i></button> '+
+        '<button class="act-btn no" onclick="event.stopPropagation();toast(\'Rejeté\')"><i class="ti ti-x"></i></button></td>';
+      tr.onclick=function(){openCand(c.nom,c.prog,''+c.score,c.stkey)};
+      ctb.appendChild(tr);
+    });
+  }
+
+  // Beneficiaires
+  var btb=document.getElementById('benef-tbody');
+  if(btb&&!btb.dataset.done){
+    btb.dataset.done='1';
+    var benefs=[
+      {mat:'BJ-2024-0001',nom:'Kofi Adadzi',prog:'Excellence 2024',etab:'UAC Cotonou',dom:'Informatique',mnt:'450 000 F',st:'t-ok',stl:'Actif'},
+      {mat:'BJ-2024-0002',nom:'Marie Soglo',prog:'FONAC Gov',etab:'Université Parakou',dom:'Médecine',mnt:'675 000 F',st:'t-ok',stl:'Actif'},
+      {mat:'BJ-2024-0003',nom:'Amos Komi',prog:'Orange Fellows',etab:'EPAC Cotonou',dom:'IA & Data',mnt:'900 000 F',st:'t-pend',stl:'En attente'},
+      {mat:'BJ-2024-0004',nom:'Fatou Touré',prog:'Solidarité WAEMU',etab:'UAC Cotonou',dom:'Droit',mnt:'562 500 F',st:'t-ok',stl:'Actif'},
+      {mat:'BJ-2024-0005',nom:'Roland Dossou',prog:'Bourse Nationale',etab:'Université Abomey',dom:'Économie',mnt:'337 500 F',st:'t-off',stl:'Suspendu'},
+      {mat:'BJ-2024-0006',nom:'Carine Hodonou',prog:'Tech4Africa',etab:'ENEAM Cotonou',dom:'Finance',mnt:'1 125 000 F',st:'t-ok',stl:'Actif'}
+    ];
+    var avaCls=['ava-b','ava-g','ava-a','ava-r','ava-t','ava-b'];
+    benefs.forEach(function(b,i){
+      var ini=b.nom.split(' ').map(function(w){return w[0]}).join('').slice(0,2);
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td style="font-size:11px;color:#a0adb8">'+b.mat+'</td>'+
+        '<td><div class="name-cell"><div class="ava-sm '+avaCls[i]+'">'+ini+'</div>'+b.nom+'</div></td>'+
+        '<td>'+b.prog+'</td><td style="color:#6b7c93">'+b.etab+'</td>'+
+        '<td style="font-weight:500">'+b.mnt+'</td>'+
+        '<td><span class="tag '+b.st+'">'+b.stl+'</span></td>'+
+        '<td><button class="act-btn" onclick="event.stopPropagation();openBenef(\''+b.nom+'\',\''+b.prog+'\',\''+b.mat+'\',\''+b.etab+'\',\''+b.dom+'\',\''+b.mnt.replace(/'/g,"\\'")+'\'  ,\''+b.st+'\',\''+b.stl+'\')"><i class="ti ti-eye"></i></button></td>';
+      tr.onclick=function(){openBenef(b.nom,b.prog,b.mat,b.etab,b.dom,b.mnt,b.st,b.stl)};
+      btb.appendChild(tr);
+    });
+  }
+
+  // Paiements
+  var ptb=document.getElementById('pay-tbody');
+  if(ptb&&!ptb.dataset.done){
+    ptb.dataset.done='1';
+    var pays=[
+      {ref:'PAY-20240601',nom:'Kofi Adadzi',prog:'Excellence 2024',mnt:'150 000 F',mode:'Mobile Money',date:'01/06/2024',st:'t-ok',stl:'Succès'},
+      {ref:'PAY-20240602',nom:'Marie Soglo',prog:'FONAC Gov',mnt:'225 000 F',mode:'Virement bancaire',date:'01/06/2024',st:'t-ok',stl:'Succès'},
+      {ref:'PAY-20240603',nom:'Amos Komi',prog:'Orange Fellows',mnt:'300 000 F',mode:'Mobile Money',date:'01/06/2024',st:'t-pend',stl:'En attente'},
+      {ref:'PAY-20240604',nom:'Fatou Touré',prog:'Solidarité WAEMU',mnt:'187 500 F',mode:'Chèque',date:'31/05/2024',st:'t-ok',stl:'Succès'},
+      {ref:'PAY-20240605',nom:'Roland Dossou',prog:'Bourse Nationale',mnt:'112 500 F',mode:'Mobile Money',date:'31/05/2024',st:'t-rej',stl:'Échoué'},
+      {ref:'PAY-20240606',nom:'Carine Hodonou',prog:'Tech4Africa',mnt:'375 000 F',mode:'Virement bancaire',date:'30/05/2024',st:'t-ok',stl:'Succès'}
+    ];
+    pays.forEach(function(p){
+      var tr=document.createElement('tr');
+      tr.innerHTML='<td style="font-size:11px;color:#a0adb8">'+p.ref+'</td>'+
+        '<td style="font-weight:500">'+p.nom+'</td><td>'+p.prog+'</td>'+
+        '<td style="font-weight:500">'+p.mnt+'</td><td style="color:#6b7c93">'+p.mode+'</td>'+
+        '<td style="color:#6b7c93">'+p.date+'</td>'+
+        '<td><span class="tag '+p.st+'">'+p.stl+'</span></td>';
+      tr.onclick=function(){toast('Paiement '+p.ref+' — '+p.stl)};
+      ptb.appendChild(tr);
+    });
+  }
+
+  // Audit log
+  var al=document.getElementById('audit-list');
+  if(al&&!al.dataset.done){
+    al.dataset.done='1';
+    var audits=[
+      {icon:'ti-cash',bg:'#E1F5EE',ic:'#1D9E75',action:'Paiement envoyé',detail:'PAY-20240601 — 150 000 F → Kofi Adadzi',time:'06/06/2024 09:14',user:'admin@gestbourse.bj'},
+      {icon:'ti-edit',bg:'#E6F1FB',ic:'#185FA5',action:'Candidature modifiée',detail:'C-2024-046 statut → En révision',time:'06/06/2024 08:52',user:'admin@gestbourse.bj'},
+      {icon:'ti-file-plus',bg:'#EAF3DE',ic:'#3B6D11',action:'Candidature créée',detail:'C-2024-047 soumise — Excellence 2024',time:'05/06/2024 17:30',user:'agent@gestbourse.bj'},
+      {icon:'ti-x',bg:'#FCEBEB',ic:'#A32D2D',action:'Candidature rejetée',detail:'C-2024-044 — Score insuffisant (58/100)',time:'05/06/2024 16:10',user:'admin@gestbourse.bj'},
+      {icon:'ti-lock',bg:'#FAEEDA',ic:'#BA7517',action:'Connexion',detail:'Connexion réussie depuis Chrome — Cotonou',time:'04/06/2024 09:00',user:'admin@gestbourse.bj'},
+      {icon:'ti-user-plus',bg:'#EEEDFE',ic:'#534AB7',action:'Utilisateur créé',detail:'agent@gestbourse.bj — rôle Agent',time:'03/06/2024 14:20',user:'admin@gestbourse.bj'}
+    ];
+    audits.forEach(function(a){
+      var d=document.createElement('div');d.className='audit-row';
+      d.innerHTML='<div class="audit-icon" style="background:'+a.bg+'"><i class="ti '+a.icon+'" style="color:'+a.ic+'"></i></div>'+
+        '<div class="audit-body"><div class="audit-action">'+a.action+'</div><div class="audit-detail">'+a.detail+' · '+a.user+'</div></div>'+
+        '<div class="audit-time">'+a.time+'</div>';
+      d.onclick=function(){toast(a.action+' — '+a.detail)};
+      al.appendChild(d);
+    });
+  }
+
+  // Users list
+  var ul=document.getElementById('users-list');
+  if(ul&&!ul.dataset.done){
+    ul.dataset.done='1';
+    renderUsersList();
+  }
+
+  // Pending accounts
+  renderPendingAccounts();
+
+  // Switches
+  var sl=document.getElementById('sw-list');
+  if(sl&&!sl.dataset.done){
+    sl.dataset.done='1';
+    var switches=[
+      {label:'Nouvelles candidatures',desc:'Alerte à chaque nouvelle soumission',on:true},
+      {label:'Paiements échoués',desc:'Notification immédiate en cas d\'échec',on:true},
+      {label:'Délais dépassés',desc:'Rappel si candidature non traitée après 7 jours',on:false},
+      {label:'Fin de programme',desc:'Alerte 5 jours avant clôture',on:true},
+      {label:'Rapport mensuel auto',desc:'Envoi automatique le 1er de chaque mois',on:false}
+    ];
+    switches.forEach(function(s){
+      var d=document.createElement('div');d.className='switch-row';
+      var active=s.on;
+      function render(){
+        d.innerHTML='<div><div class="sw-label">'+s.label+'</div><div class="sw-desc">'+s.desc+'</div></div>'+
+          '<div class="sw'+(active?' active':'')+'"><div class="sw-knob"></div></div>';
+        d.querySelector('.sw').onclick=function(){active=!active;toast(s.label+' : '+(active?'activé':'désactivé'));render()};
+      }
+      render();sl.appendChild(d);
+    });
+  }
+}
+
+function renderUsersList() {
+  var ul=document.getElementById('users-list');
+  if(!ul) return;
+  ul.innerHTML='';
+  var users=[
+    {nom:'Super Admin',email:'admin@gestbourse.bj',role:'Super Admin',rcls:'t-rev',last:'06/06/2024 09:00',init:'SA',cls:'ava-b'},
+    {nom:'Agent Gnansounou',email:'agent@gestbourse.bj',role:'Agent',rcls:'t-ok',last:'05/06/2024 17:28',init:'AG',cls:'ava-g'},
+    {nom:'Resp. Koudougou',email:'resp@gestbourse.bj',role:'Responsable',rcls:'t-pend',last:'04/06/2024 14:00',init:'RK',cls:'ava-a'},
+    {nom:'Auditeur Zinsou',email:'audit@gestbourse.bj',role:'Auditeur',rcls:'t-off',last:'02/06/2024 10:15',init:'AZ',cls:'ava-t'}
+  ];
+  users.forEach(function(u){
+    var d=document.createElement('div');d.className='user-card';
+    d.innerHTML='<div class="ava-sm '+u.cls+'" style="width:36px;height:36px;font-size:12px">'+u.init+'</div>'+
+      '<div class="uc-info"><div class="uc-name">'+u.nom+'</div><div class="uc-email">'+u.email+' · Dernière connexion : '+u.last+'</div></div>'+
+      '<span class="tag '+u.rcls+'">'+u.role+'</span>'+
+      '<div class="uc-actions">'+
+        '<button class="act-btn" onclick="event.stopPropagation();toast(\'Modifier '+u.nom+'\')"><i class="ti ti-edit"></i></button>'+
+        '<button class="act-btn no" onclick="event.stopPropagation();toast(\''+u.nom+' désactivé\')"><i class="ti ti-user-off"></i></button>'+
+      '</div>';
+    d.onclick=function(){toast('Fiche de '+u.nom)};
+    ul.appendChild(d);
+  });
+}
+
+function renderPendingAccounts() {
+  var pl=document.getElementById('pending-list');
+  var ps=document.getElementById('pending-accounts-section');
+  var pc=document.getElementById('pending-count');
+  if(!pl) return;
+  pl.innerHTML='';
+  if(!pendingAccounts.length){
+    ps.style.display='none';return;
+  }
+  ps.style.display='';
+  pc.textContent=pendingAccounts.length+' en attente';
+  var roleLabels={agent:'Agent',resp:'Responsable',auditeur:'Auditeur'};
+  pendingAccounts.forEach(function(a,i){
+    var d=document.createElement('div');
+    d.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid #dde3eb';
+    if(i===pendingAccounts.length-1) d.style.borderBottom='none';
+    var ini=a.name.split(' ').map(function(w){return w[0]}).join('').slice(0,2);
+    d.innerHTML='<div class="ava-sm ava-a" style="width:32px;height:32px;font-size:11px">'+ini+'</div>'+
+      '<div style="flex:1"><div style="font-size:12px;font-weight:500">'+a.name+'</div>'+
+      '<div style="font-size:11px;color:#6b7c93">'+a.email+' · '+roleLabels[a.role]+' · Soumis le '+a.date+'</div></div>'+
+      '<button class="mbtn ok" style="padding:5px 10px;font-size:11px" onclick="activateAccount('+i+')"><i class="ti ti-check" style="font-size:12px"></i> Activer</button>'+
+      '<button class="mbtn danger" style="padding:5px 10px;font-size:11px" onclick="rejectAccount('+i+')"><i class="ti ti-x" style="font-size:12px"></i> Refuser</button>';
+    pl.appendChild(d);
+  });
+}
+
+function activateAccount(i) {
+  var a=pendingAccounts[i];
+  toast('✓ Compte de '+a.name+' activé — email envoyé');
+  USERS.push({email:a.email,pwd:'TempPass2024',role:a.role,name:a.name,init:a.name.split(' ').map(function(w){return w[0]}).join('').slice(0,2),avaColor:'#BA7517'});
+  pendingAccounts.splice(i,1);
+  renderPendingAccounts();
+  renderUsersList();
+}
+
+function rejectAccount(i) {
+  var a=pendingAccounts[i];
+  toast('Compte de '+a.name+' refusé');
+  pendingAccounts.splice(i,1);
+  renderPendingAccounts();
+}
+</script>
+</body>
+</html>
